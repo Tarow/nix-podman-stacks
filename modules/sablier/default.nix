@@ -58,7 +58,7 @@ in {
       configDst = "/etc/sablier/sablier.yml";
     in {
       ${name} = {
-        image = "ghcr.io/sablierapp/sablier:1.22.0";
+        image = "ghcr.io/sablierapp/sablier:1.22.1";
 
         volumeMap = {
           config = "${cfg.settings}:${configDst}";
