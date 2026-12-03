@@ -47,7 +47,7 @@ in {
 
   config = lib.mkIf cfg.enable {
     services.podman.containers.${name} = {
-      image = "cr.agentgateway.dev/agentgateway:v1.7.0";
+      image = "cr.agentgateway.dev/agentgateway:v1.8.1";
       user = "${toString config.nps.defaultUid}:${toString config.nps.defaultGid}";
       volumeMap =
         {
