@@ -98,7 +98,7 @@ in {
         environment.BACK_URL = "${backendName}:5000";
 
         stack = stackName;
-        port = 80;
+        port = 8080;
         traefik.name = stackName;
         dependsOnContainer = [backendName];
 
