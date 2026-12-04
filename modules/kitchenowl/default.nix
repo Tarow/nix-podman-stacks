@@ -94,11 +94,11 @@ in {
 
     services.podman.containers = {
       ${frontendName} = {
-        image = "docker.io/tombursch/kitchenowl-web:v0.7.10";
+        image = "docker.io/tombursch/kitchenowl-web:v0.9.1";
         environment.BACK_URL = "${backendName}:5000";
 
         stack = stackName;
-        port = 80;
+        port = 8080;
         traefik.name = stackName;
         dependsOnContainer = [backendName];
 
@@ -111,7 +111,7 @@ in {
       };
 
       ${backendName} = {
-        image = "docker.io/tombursch/kitchenowl-backend:v0.7.10";
+        image = "docker.io/tombursch/kitchenowl-backend:v0.9.1";
         volumeMap.data = "${storage}/data:/data";
 
         extraEnv =
