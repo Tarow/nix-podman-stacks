@@ -35,7 +35,7 @@ in {
       };
 
       ${dbName} = {
-        image = "docker.io/memcached:1.6.45";
+        image = "docker.io/memcached:1.6.46";
         stack = name;
 
         dashboard = {
