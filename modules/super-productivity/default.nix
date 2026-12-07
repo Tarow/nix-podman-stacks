@@ -68,7 +68,7 @@ in {
   config = lib.mkIf cfg.enable {
     services.podman.containers = {
       ${name} = {
-        image = "docker.io/johannesjo/super-productivity:v20.2.0";
+        image = "docker.io/johannesjo/super-productivity:v20.3.2";
 
         stack = name;
         port = 80;
@@ -82,7 +82,7 @@ in {
       };
 
       ${syncName} = lib.mkIf cfg.enableSync {
-        image = "ghcr.io/warreth/super-sync-server:v20.2.0";
+        image = "ghcr.io/warreth/super-sync-server:v20.3.2";
         stack = name;
 
         volumeMap.data = "${storage}/supersync:/data";
