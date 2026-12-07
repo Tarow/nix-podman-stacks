@@ -17,7 +17,7 @@ in {
 
   config = lib.mkIf cfg.enable {
     services.podman.containers.${name} = {
-      image = "docker.io/adguard/adguardhome:v1.0.1";
+      image = "docker.io/adguard/adguardhome:v1.0.2";
       volumeMap = {
         work = "${storage}/work:/opt/adguardhome/work";
         conf = "${storage}/conf:/opt/adguardhome/conf";
