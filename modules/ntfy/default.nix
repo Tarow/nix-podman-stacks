@@ -68,7 +68,7 @@ in {
     };
 
     services.podman.containers.${name} = {
-      image = "docker.io/binwiederhier/ntfy:v2.38.3";
+      image = "docker.io/binwiederhier/ntfy:v2.38.4";
       exec = "serve";
       volumeMap.data = "${storage}:/var/lib/ntfy";
 
