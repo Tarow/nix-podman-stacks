@@ -55,7 +55,7 @@ in {
 
   config = lib.mkIf cfg.enable {
     services.podman.containers.${name} = {
-      image = "ghcr.io/blakeblackshear/frigate:0.18.3";
+      image = "ghcr.io/blakeblackshear/frigate:0.18.4";
 
       volumeMap = {
         config = "${storage}/config:/config";
