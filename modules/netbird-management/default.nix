@@ -227,7 +227,7 @@ in {
       };
 
       ${serverName} = {
-        image = "ghcr.io/netbirdio/netbird-server:0.85.0";
+        image = "ghcr.io/netbirdio/netbird-server:0.85.1";
         environment.NB_SETUP_PAT_ENABLED = true;
         ports = ["3478:3478/udp"];
         volumeMap.data = "${storage}/data:/var/lib/netbird";
