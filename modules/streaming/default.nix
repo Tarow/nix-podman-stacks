@@ -459,7 +459,7 @@ in {
 
         ${bazarrName} = lib.mkIf cfg.bazarr.enable (arrlib.mkArrBase bazarrName
           // {
-            image = "lscr.io/linuxserver/bazarr:1.6.2";
+            image = "lscr.io/linuxserver/bazarr:1.6.3";
             port = 6767;
 
             dashboard = {
