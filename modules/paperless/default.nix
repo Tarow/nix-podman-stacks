@@ -302,7 +302,7 @@ in {
           else "home/${user}";
       in
         lib.mkIf cfg.ftp.enable {
-          image = "docker.io/garethflowers/ftp-server:0.9.2";
+          image = "docker.io/garethflowers/ftp-server:0.10.0";
           volumeMap.home = "${storage}/consume:${home}";
           extraEnv = {
             PUBLIC_IP = config.nps.hostIP4Address;
