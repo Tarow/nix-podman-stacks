@@ -188,7 +188,7 @@ in {
 
     services.podman.containers = {
       ${dashboardName} = {
-        image = "docker.io/netbirdio/dashboard:v2.101.0";
+        image = "docker.io/netbirdio/dashboard:v2.102.1";
 
         extraEnv = {
           NETBIRD_MGMT_API_ENDPOINT = cfg.containers.${serverName}.traefik.serviceUrl;
