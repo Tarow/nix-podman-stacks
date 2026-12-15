@@ -156,7 +156,7 @@ in {
 
     services.podman.containers = {
       ${name} = {
-        image = "ghcr.io/paperless-ngx/paperless-ngx:3.6.0";
+        image = "ghcr.io/paperless-ngx/paperless-ngx:3.6.1";
         dependsOnContainer = [
           dbName
           brokerName
