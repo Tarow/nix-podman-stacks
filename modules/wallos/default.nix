@@ -75,7 +75,7 @@ in {
 
     services.podman.containers = {
       ${name} = {
-        image = "docker.io/bellamy/wallos:6.1.1";
+        image = "docker.io/bellamy/wallos:6.2.0";
 
         volumeMap = {
           db = "${storage}/db:/var/www/html/db";
