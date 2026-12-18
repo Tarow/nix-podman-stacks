@@ -73,7 +73,7 @@ in {
     };
 
     services.podman.containers.${name} = {
-      image = "docker.io/stirlingtools/stirling-pdf:3.6.1";
+      image = "docker.io/stirlingtools/stirling-pdf:3.6.2";
       volumeMap.configs = "${storage}/configs:/configs";
       extraEnv =
         {
