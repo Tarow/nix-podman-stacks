@@ -90,7 +90,7 @@ in {
 
     services.podman.containers = {
       ${name} = {
-        image = "ghcr.io/tandoorrecipes/recipes:2.7.10";
+        image = "ghcr.io/tandoorrecipes/recipes:2.7.11";
         volumeMap = {
           staticFiles = "${storage}/staticfiles:/opt/recipes/staticfiles";
           mediaFiles = "${storage}/mediafiles:/opt/recipes/mediafiles";
