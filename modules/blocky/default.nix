@@ -61,7 +61,7 @@ in {
     };
 
     services.podman.containers.${name} = {
-      image = "ghcr.io/0xerr0r/blocky:v0.38.0";
+      image = "ghcr.io/0xerr0r/blocky:v0.39.0";
       volumeMap = {
         settings = "${cfg.settings}:/app/config.yml";
       };
