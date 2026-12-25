@@ -104,6 +104,7 @@ let
     webtop = ./webtop;
     wg-easy = ./wg-easy;
     wg-portal = ./wg-portal;
+    windshift = ./windshift;
     yopass = ./yopass;
   };
 in

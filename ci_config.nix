@@ -1159,6 +1159,19 @@ in {
         };
       };
 
+      windshift = {
+        enable = true;
+        secretKeyFile = dummySecretFile;
+        oidc = {
+          registerClient = true;
+          clientSecretHash = dummyClientSecretHash;
+        };
+        db = {
+          type = "postgres";
+          passwordFile = dummySecretFile;
+        };
+      };
+
       yopass.enable = true;
     };
   };
