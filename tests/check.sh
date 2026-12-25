@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Verifies all systemd user services of a deployed stack are stable.
-# Expected units are written to /etc/nps-test/expected-units at build time.
+# Verifies all systemd user services of a deployed stack are stable and its URLs answer.
+# Expected units and URLs are written to /etc/nps-test at build time.
 set -uo pipefail
 
 export XDG_RUNTIME_DIR="${XDG_RUNTIME_DIR:-/run/user/1000}"
@@ -9,11 +9,13 @@ export XDG_RUNTIME_DIR="${XDG_RUNTIME_DIR:-/run/user/1000}"
 export PATH="${HOME}/.nix-profile/bin:/run/current-system/sw/bin:/nix/var/nix/profiles/default/bin:/usr/bin:/bin:${PATH:-}"
 
 EXPECTED_UNITS_FILE="/etc/nps-test/expected-units"
+URLS_FILE="/etc/nps-test/urls"
 CHECK_CONF_FILE="${NPS_TEST_CHECK_CONF:-/etc/nps-test/check.conf}"
 # shellcheck source=/dev/null
 [ -f "$CHECK_CONF_FILE" ] && . "$CHECK_CONF_FILE"
 WAIT_TIMEOUT="${WAIT_TIMEOUT:-600}"
 STABILITY_GRACE="${STABILITY_GRACE:-60}"
+VM_ADDRESS="${VM_ADDRESS:-192.168.1.1}"
 
 log() { printf '[%s] %s\n' "$(date '+%H:%M:%S')" "$*"; }
 fail() {
@@ -58,16 +60,20 @@ wait_for_unit() {
 }
 
 [ -f "$EXPECTED_UNITS_FILE" ] || fail "expected units file ${EXPECTED_UNITS_FILE} does not exist"
+[ -f "$URLS_FILE" ] || fail "URLs file ${URLS_FILE} does not exist"
 
 mapfile -t UNITS < "$EXPECTED_UNITS_FILE"
+URL_TIMEOUT=60
 
 # An empty list is a deliberate opt-out (`npsTest.expectedUnits = []`).
 if [ "${#UNITS[@]}" -eq 0 ]; then
   log "no expected units in ${EXPECTED_UNITS_FILE}, skipping unit checks"
-  exit 0
+  STABILITY_GRACE=0
+  # The containers may still be pulling their images.
+  URL_TIMEOUT="$WAIT_TIMEOUT"
+else
+  log "checking ${#UNITS[@]} unit(s): $(printf '%s ' "${UNITS[@]}")"
 fi
-
-log "checking ${#UNITS[@]} unit(s): $(printf '%s ' "${UNITS[@]}")"
 
 # All units share a single deadline: WAIT_TIMEOUT total, not per unit.
 START_TS="$(date +%s)"
@@ -102,4 +108,38 @@ for unit in "${UNITS[@]}"; do
   log "unit ${unit} stable: active (running), ${restarts} restarts"
 done
 
-log "SUCCESS: all ${#UNITS[@]} unit(s) of the stack are running"
+# Prints the HTTP status once the URL answers. 502/503/504 mean that Traefik cannot
+# reach the backend, further statuses to retry on are passed as arguments.
+# Connections always go to the VM, regardless of DNS and nps.hostIP4Address. Not to
+# 127.0.0.1, which Traefik's private middleware rejects.
+probe_url() {
+  local container="$1" url="$2" code err
+  shift 2
+  while :; do
+    read -r code err < <(curl -ks -o /dev/null --max-time 5 --connect-to "::${VM_ADDRESS}:" \
+      -w '%{http_code} %{errormsg}\n' "$url")
+    case " 000 502 503 504 $* " in
+      *" ${code} "*) ;;
+      *) break ;;
+    esac
+    if [ "$(date +%s)" -ge "$DEADLINE" ]; then
+      dump_unit_logs "podman-${container}.service"
+      fail "${container}: ${url} not reachable (HTTP ${code}${err:+, ${err}})"
+    fi
+    sleep 3
+  done
+  log "${container}: ${url} answered with HTTP ${code}"
+}
+
+# All URLs share a single deadline.
+mapfile -t URLS < "$URLS_FILE"
+DEADLINE=$(( $(date +%s) + URL_TIMEOUT ))
+for entry in "${URLS[@]}"; do
+  read -r container url route_url <<< "$entry"
+  # Traefik answers unrouted hosts with a 404 that looks like one of the backend, so
+  # ask its API whether the service is registered.
+  [ -n "$route_url" ] && probe_url "$container" "$route_url" 404
+  probe_url "$container" "$url"
+done
+
+log "SUCCESS: all ${#UNITS[@]} unit(s) and ${#URLS[@]} URL(s) of the stack are up"

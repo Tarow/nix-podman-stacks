@@ -62,6 +62,9 @@ scenario of a stack when any file under `modules/<stack>/` changes; it falls bac
 
 `npsTest.*` options are declared by `tests/base-config.nix`.
 
+After the unit check, every container with a `traefik.name` must answer on its
+`traefik.serviceUrl` (opt out with `checkUrls = false`).
+
 ## Module Structure
 
 Every module (`modules/<name>/default.nix`) follows this pattern:

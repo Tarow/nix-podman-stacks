@@ -23,6 +23,16 @@
     )
     ++ cfg.extraExpectedUnits
   );
+
+  hmCfg = config.home-manager.users.ci;
+  traefikCfg = hmCfg.nps.stacks.traefik;
+  urlContainers =
+    lib.filterAttrs (_: c: cfg.checkUrls && c.traefik.name != null)
+    hmCfg.services.podman.containers;
+  # Traefik itself is served by its internal API service, which has no entry there.
+  routeUrl = name:
+    lib.optionalString (traefikCfg.enable && name != "traefik")
+    " ${hmCfg.services.podman.containers.traefik.traefik.serviceUrl}/api/http/services/${name}@${traefikCfg.provider}";
 in {
   options.npsTest = {
     homeManagerModules = lib.mkOption {
@@ -52,6 +62,15 @@ in {
       default = [];
       example = ["my-setup.service"];
       description = "Additional units to append to `npsTest.expectedUnits`.";
+    };
+
+    checkUrls = lib.mkOption {
+      type = lib.types.bool;
+      default = true;
+      description = ''
+        Whether every container with a `traefik.name` must answer on its
+        `traefik.serviceUrl`.
+      '';
     };
 
     waitTimeout = lib.mkOption {
@@ -100,9 +119,15 @@ in {
       "nps-test/check.conf".text = ''
         WAIT_TIMEOUT=${toString cfg.waitTimeout}
         STABILITY_GRACE=${toString cfg.stabilityGrace}
+        VM_ADDRESS=${config.networking.primaryIPAddress}
       '';
 
       "nps-test/expected-units".text = lib.concatStringsSep "\n" units;
+
+      # One line per container: <container> <serviceUrl> [<Traefik API URL of its service>]
+      "nps-test/urls".text = lib.concatStringsSep "\n" (
+        lib.mapAttrsToList (name: c: "${name} ${c.traefik.serviceUrl}${routeUrl name}") urlContainers
+      );
     };
 
     warnings = lib.optional (cfg.expectedUnits == null && containerUnits == []) ''

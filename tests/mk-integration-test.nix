@@ -15,9 +15,11 @@
   # `null` derives the units from the podman containers, `[]` disables the unit check.
   expectedUnits ? null,
   extraExpectedUnits ? [],
-  # Python appended to the driver, runs after the unit check passed.
+  # Whether containers with a `traefik.name` must answer on their serviceUrl.
+  checkUrls ? true,
+  # Python appended to the driver, runs after the unit and URL checks passed.
   extraTestScript ? "",
-  # Replaces the driver entirely, including the unit check.
+  # Replaces the driver entirely, including the unit and URL checks.
   testScript ? null,
   # `null` defers to the npsTests.memorySize Home Manager option.
   memorySize ? null,
@@ -50,6 +52,7 @@
   testOptionsModule = {...}: {
     npsTest = {
       inherit
+        checkUrls
         diskSize
         expectedUnits
         extraExpectedUnits

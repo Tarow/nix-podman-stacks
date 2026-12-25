@@ -52,13 +52,31 @@ containers are pulled inside the VM.
 | `extraNixosModules`  | list                  | `[]`                | Extra NixOS modules, imported after the base                      |
 | `expectedUnits`      | `null \| list of str` | `null`              | `null` derives them from the containers, `[]` skips the check      |
 | `extraExpectedUnits` | list of str           | `[]`                | Appended to the unit list                                          |
-| `extraTestScript`    | string                | `""`                | Python run after the unit check passed                            |
-| `testScript`         | `null \| string`      | `null`              | Replaces the driver, including the unit check                     |
+| `checkUrls`          | bool                  | `true`              | Whether to run the [URL check](#url-check)                        |
+| `extraTestScript`    | string                | `""`                | Python run after the unit and URL checks passed                   |
+| `testScript`         | `null \| string`      | `null`              | Replaces the driver, including the unit and URL checks            |
 | `memorySize`         | `null \| int`         | `null`              | VM RAM in MiB. `null` uses `npsTests.memorySize` (2048)            |
 | `diskSize`           | int                   | `8192`              | VM disk size in MiB                                               |
 | `waitTimeout`        | int                   | `600`               | Seconds **all** units share to become active, not per unit         |
 | `stabilityGrace`     | int                   | `60`                | Seconds a running unit must stay up without restarting             |
 | `globalTimeout`      | `null \| int`         | `null`              | Driver timeout, derived from the two timeouts when `null`          |
+
+## URL check
+
+Once the units are stable, every container with a `traefik.name` must answer on its
+`traefik.serviceUrl`: through Traefik when it is enabled, otherwise on the published port.
+Requests always go to the VM, whatever `nps.hostIP4Address` is set to. Any HTTP status
+counts, except `502`, `503` and `504`. With Traefik, the container must also be registered
+as a service in Traefik's API.
+
+All URLs share a budget of 60 seconds, or `waitTimeout` when the unit check is skipped with
+`expectedUnits = []`.
+
+A redirect to the Authelia login counts as an answer, so the check does not reach a
+service behind the `authelia` middleware. If that middleware protects the Traefik
+dashboard, the API lookup is redirected as well and cannot detect missing services.
+
+Set `checkUrls = false` to skip the check.
 
 ## Multiple scenarios per stack
 
