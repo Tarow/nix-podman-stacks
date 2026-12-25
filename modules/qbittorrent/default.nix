@@ -218,7 +218,7 @@ in {
       };
 
       ${qbittorrentName} = {
-        image = "docker.io/linuxserver/qbittorrent:5.3.1";
+        image = "docker.io/linuxserver/qbittorrent:5.3.2";
 
         network = lib.mkIf cfg.gluetun.enable (lib.mkForce ["container:${gluetunName}"]);
         volumeMap = {
