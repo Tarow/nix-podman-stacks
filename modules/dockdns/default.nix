@@ -83,7 +83,7 @@ in {
     ];
 
     services.podman.containers.${name} = {
-      image = "ghcr.io/tarow/dockdns:v0.8.3";
+      image = "ghcr.io/tarow/dockdns:v0.8.4";
       volumeMap.settings = "${cfg.settings}:/app/config.yaml";
 
       extraEnv =
