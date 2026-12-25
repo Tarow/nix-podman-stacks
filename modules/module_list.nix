@@ -76,6 +76,7 @@ let
     prowlarr = ./prowlarr;
     qbittorrent = ./qbittorrent;
     reactive-resume = ./reactive-resume;
+    readeck = ./readeck;
     romm = ./romm;
     sablier = ./sablier;
     sabnzbd = ./sabnzbd;

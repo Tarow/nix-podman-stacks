@@ -868,6 +868,20 @@ in {
         };
       };
 
+      readeck = {
+        enable = true;
+        secretKeyFile = dummySecretFile;
+        db = {
+          type = "postgres";
+          passwordFile = dummySecretFile;
+        };
+        oidc = {
+          enable = true;
+          clientSecretFile = dummySecretFile;
+          clientSecretHash = dummyClientSecretHash;
+        };
+      };
+
       romm = {
         enable = true;
         authSecretKeyFile = dummySecretFile;
