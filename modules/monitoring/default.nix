@@ -551,7 +551,7 @@ in {
         };
 
       ${podmanExporterName} = lib.mkIf cfg.podmanExporter.enable {
-        image = "quay.io/navidys/prometheus-podman-exporter:v2.0.0";
+        image = "quay.io/navidys/prometheus-podman-exporter:v2.1.0";
 
         environment.CONTAINER_HOST =
           if cfg.podmanExporter.useSocketProxy
