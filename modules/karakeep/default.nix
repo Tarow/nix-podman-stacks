@@ -141,7 +141,7 @@ in {
       };
 
       ${chromeName} = {
-        image = "ghcr.io/karakeep-app/karakeep-chrome:158.0.8127.88-r1";
+        image = "ghcr.io/karakeep-app/karakeep-chrome:159.0.8154.112-r1";
         exec = lib.concatStringsSep " " [
           "--disable-gpu"
           "--disable-dev-shm-usage"
