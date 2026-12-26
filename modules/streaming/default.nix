@@ -431,7 +431,7 @@ in {
           lib.mkMerge [
             (lib.mkIf cfg.radarr.enable (base
               // {
-                image = "lscr.io/linuxserver/radarr:7.0.3";
+                image = "lscr.io/linuxserver/radarr:7.1.2";
                 port = 7878;
                 wantsContainer = base.wantsContainer ++ lib.optional cfg.radarr.oidc.enable "authelia";
 
