@@ -30,6 +30,7 @@ in {
   config = lib.mkIf cfg.enable {
     services.podman.containers.${name} = {
       image = "docker.io/danielszabo99/microbin:2.2.0";
+      user = "${toString config.nps.defaultUid}:${toString config.nps.defaultGid}";
       volumeMap.data = "${storage}/data:/app/microbin_data";
       environment = {
         MICROBIN_PUBLIC_PATH = cfg.containers.${name}.traefik.serviceUrl;
