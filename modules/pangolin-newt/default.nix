@@ -75,6 +75,8 @@ in {
         }
         // lib.optionalAttrs cfg.enablePrometheusExport {
           NEWT_METRICS_PROMETHEUS_ENABLED = true;
+          # Defaults to 127.0.0.1:2112, which is not reachable from other containers
+          NEWT_ADMIN_ADDR = ":2112";
         }
         // cfg.extraEnv;
       port = 2112;
