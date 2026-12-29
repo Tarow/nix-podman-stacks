@@ -129,12 +129,14 @@ in {
       };
     };
 
-    nps.stacks.${name}.settings =
+    nps.stacks.${name}.settings = lib.mkMerge [
       {
         web.external_url = cfg.containers.${name}.traefik.serviceUrl;
         advanced.start_listen_port = cfg.port;
+        # Passkeys require a domain, wg-portal refuses to start if the external URL is an IP address
+        auth.webauthn.enabled = lib.mkDefault config.nps.stacks.traefik.enable;
       }
-      // lib.optionalAttrs cfg.oidc.enable {
+      (lib.mkIf cfg.oidc.enable {
         auth.oidc = [
           {
             id = "authelia";
@@ -162,7 +164,8 @@ in {
             registration_enabled = true;
           }
         ];
-      };
+      })
+    ];
 
     services.podman.containers.${name} = {
       image = "ghcr.io/h44z/wg-portal:v2.4.0";
