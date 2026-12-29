@@ -93,7 +93,7 @@ in {
     };
 
     services.podman.containers.${name} = {
-      image = "docker.io/glanceapp/glance:v0.8.8";
+      image = "docker.io/glanceapp/glance:v0.8.9";
 
       volumeMap = {
         settings = "${cfg.settings}:/app/config/glance.yml";
