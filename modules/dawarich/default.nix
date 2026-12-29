@@ -157,6 +157,18 @@ in {
 
         wantsContainer = [dbName redisName] ++ lib.optional cfg.oidc.enable "authelia";
 
+        # Sidekiq exits if migrations are pending, so it has to wait until the app is healthy.
+        # No HealthOnFailure, as it could kill the container during long running migrations.
+        extraConfig.Container = {
+          Notify = "healthy";
+          HealthCmd = "wget -qO /dev/null http://127.0.0.1:3000/api/v1/health";
+          HealthInterval = "10s";
+          HealthTimeout = "10s";
+          HealthRetries = 5;
+          HealthStartPeriod = "30s";
+        };
+        extraConfig.Service.TimeoutStartSec = "15m";
+
         port = 3000;
 
         stack = name;
