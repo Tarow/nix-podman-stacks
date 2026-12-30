@@ -152,6 +152,7 @@ There is also an [Option Search](https://tarow.github.io/nix-podman-stacks/searc
   - <img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/paperless.svg" style="width:1em;height:1em;" /> Paperless-ngx
   - 📂 FTP Server
 - <img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/papra.svg" style="width:1em;" /> [Papra](https://tarow.github.io/nix-podman-stacks/docs/stacks/papra.html)
+- <img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/penpot.svg" style="width:1em;height:1em;" /> [Penpot](https://tarow.github.io/nix-podman-stacks/docs/stacks/penpot.html)
 - <img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/webp/pinepods.webp" style="width:1em;" /> [Pinepods](https://tarow.github.io/nix-podman-stacks/docs/stacks/pinepods.html)
 - <img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/prowlarr.svg" style="width:1em;height:1em;" /> [Prowlarr](https://tarow.github.io/nix-podman-stacks/docs/stacks/prowlarr.html)
 - <img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/qbittorrent.svg" style="width:1em;height:1em;" /> [qbittorrent](https://tarow.github.io/nix-podman-stacks/docs/stacks/qbittorrent.html)
