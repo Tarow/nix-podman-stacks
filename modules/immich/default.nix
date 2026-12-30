@@ -48,7 +48,8 @@ in {
       type = lib.types.nullOr json.type;
       description = ''
         Settings that will be written to the 'config.json' file.
-        If you want to configure settings through the UI, set this option to null.
+        Settings defined here are locked in the UI, all others can still be changed there.
+        If you want to configure all settings through the UI, set this option to null.
         In that case, no managed `config.json` will be provided.
 
         For details to the config file see <https://immich.app/docs/install/config-file/>
@@ -206,6 +207,7 @@ in {
       ${name} = {
         image = "ghcr.io/immich-app/immich-server:v4.0.1";
         volumeMap = {
+          cache = "${storage}/cache:/cache";
           pictures = "${mediaStorage}/pictures/immich:${env.UPLOAD_LOCATION}";
           settings = lib.mkIf (cfg.settings != null && (!cfg.oidc.enable)) "${cfg.settings}:${env.IMMICH_CONFIG_FILE}";
         };
@@ -249,7 +251,8 @@ in {
       };
 
       ${dbName} = {
-        image = "ghcr.io/immich-app/postgres:14-vectorchord0.4.3-pgvectors0.2.0";
+        # The `-upgrade` variant migrates clusters of older Postgres versions on startup
+        image = "ghcr.io/immich-app/postgres:19-vectorchord1.5.0-upgrade";
         volumeMap.data = "${storage}/pgdata:/var/lib/postgresql/data";
 
         extraEnv = {
