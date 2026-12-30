@@ -168,7 +168,7 @@ in {
 
     services.podman.containers = {
       ${name} = {
-        image = "docker.io/penpotapp/frontend:2.20.0";
+        image = "docker.io/penpotapp/frontend:2.20.2";
         volumeMap.assets = "${storage}/assets:/opt/data/assets";
         environment =
           {
@@ -201,7 +201,7 @@ in {
       };
 
       ${backendName} = {
-        image = "docker.io/penpotapp/backend:2.20.0";
+        image = "docker.io/penpotapp/backend:2.20.2";
         volumeMap.assets = "${storage}/assets:/opt/data/assets";
 
         # Join Traefik network for internal communication required for OIDC
@@ -247,7 +247,7 @@ in {
       };
 
       ${exporterName} = {
-        image = "docker.io/penpotapp/exporter:2.20.0";
+        image = "docker.io/penpotapp/exporter:2.20.2";
         extraEnv = {
           PENPOT_FLAGS = flags;
           PENPOT_PUBLIC_URI = publicUrl;
@@ -267,7 +267,7 @@ in {
       };
 
       ${adminConsoleName} = {
-        image = "docker.io/penpotapp/admin-console:2.20.0";
+        image = "docker.io/penpotapp/admin-console:2.20.2";
         extraEnv =
           {
             PENPOT_PUBLIC_URI = publicUrl;
@@ -287,7 +287,7 @@ in {
       };
 
       ${mcpName} = lib.mkIf cfg.enableMcp {
-        image = "docker.io/penpotapp/mcp:2.20.0";
+        image = "docker.io/penpotapp/mcp:2.20.2";
         stack = name;
         dashboard = {
           inherit category;
