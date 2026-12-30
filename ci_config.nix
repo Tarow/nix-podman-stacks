@@ -820,6 +820,18 @@ in {
         };
       };
 
+      penpot = {
+        enable = true;
+        enableMcp = true;
+        secretKeyFile = dummySecretFile;
+        db.passwordFile = dummySecretFile;
+        oidc = {
+          enable = true;
+          clientSecretFile = dummySecretFile;
+          clientSecretHash = dummyClientSecretHash;
+        };
+      };
+
       pinepods = {
         enable = true;
         db.passwordFile = dummySecretFile;
