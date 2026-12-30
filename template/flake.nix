@@ -12,7 +12,7 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     nix-podman-stacks = {
-      url = "github:Tarow/nix-podman-stacks/v0.22.0";
+      url = "github:Tarow/nix-podman-stacks/v0.23.0";
       inputs.nixpkgs.follows = "nixpkgs";
     };
   };
