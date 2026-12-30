@@ -1013,6 +1013,12 @@ in {
           profilarr.enable = true;
           useSabnzbd = true;
           maintainerr.enable = true;
+          cleanarr = {
+            enable = true;
+            jellyfin.apiKeyFile = dummySecretFile;
+            qbittorrent.passwordFile = dummySecretFile;
+            settings.downloadPaths = ["/media/torrents"];
+          };
         }
         // lib.genAttrs ["sonarr" "radarr" "bazarr"] (
           name:

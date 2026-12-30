@@ -15,6 +15,7 @@
   profilarrName = "profilarr";
   profilarrParserName = "${profilarrName}-parser";
   maintainerrName = "maintainerr";
+  cleanarrName = "cleanarr";
 
   category = "Media & Downloads";
   jellyfinDescription = "Media Server";
@@ -32,6 +33,8 @@
 
   maintainerrDisplayName = "Maintainerr";
   maintainerrDescription = "Library Maintenance";
+  cleanarrDisplayName = "Cleanarr";
+  cleanarrDescription = "Unused Media Cleanup";
 
   cfg = config.nps.stacks.${stackName};
   storage = "${config.nps.storageBaseDir}/${stackName}";
@@ -48,6 +51,92 @@
       category
       ;
   };
+
+  json = pkgs.formats.json {};
+
+  # Reuse the API key of an *arr service, if it is already set through `extraEnv`
+  arrApiKeyFile = name: cfg.${name}.extraEnv."${lib.toUpper name}__AUTH__APIKEY".fromFile or null;
+
+  mkApiKeyOption = service: default:
+    lib.mkOption {
+      type = lib.types.nullOr lib.types.path;
+      inherit default;
+      description = ''
+        File containing the ${service} API key. If set, the connection to ${service} is configured in Cleanarr.
+      '';
+    };
+
+  # Cleanarr connections which can be generated, as `secret` file + the rest of the instance
+  cleanarrConnections = let
+    arrConnection = name: displayName: port:
+      lib.optional (cfg.${name}.enable && cfg.cleanarr.${name}.apiKeyFile != null) {
+        key = name;
+        secretFile = cfg.cleanarr.${name}.apiKeyFile;
+        secretAttr = "apiKey";
+        instance = {
+          id = name;
+          name = displayName;
+          url = "http://${name}:${toString port}";
+          enabled = true;
+        };
+      };
+  in
+    arrConnection sonarrName sonarrDisplayName 8989
+    ++ arrConnection radarrName radarrDisplayName 7878
+    ++ lib.optional (cfg.jellyfin.enable && cfg.cleanarr.jellyfin.apiKeyFile != null) {
+      key = jellyfinName;
+      secretFile = cfg.cleanarr.jellyfin.apiKeyFile;
+      secretAttr = "apiKey";
+      instance = {
+        id = jellyfinName;
+        name = jellyfinDisplayName;
+        url = "http://${jellyfinName}:8096";
+        enabled = true;
+      };
+    }
+    ++ lib.optional (cfg.useQbittorrent && cfg.cleanarr.qbittorrent.passwordFile != null) {
+      key = "qbittorrent";
+      secretFile = cfg.cleanarr.qbittorrent.passwordFile;
+      secretAttr = "password";
+      instance = {
+        id = "qbittorrent";
+        name = "qBittorrent";
+        # Behind the VPN, qBittorrent is only reachable through the Gluetun container
+        url = "http://${
+          if config.nps.stacks.qbittorrent.gluetun.enable
+          then "gluetun"
+          else "qbittorrent"
+        }:8080";
+        inherit (cfg.cleanarr.qbittorrent) username categories;
+        enabled = true;
+      };
+    };
+
+  # Merges the declared settings into config.json. Cleanarr replaces the file when saving from the UI
+  # (rename), so it has to be a regular file in the config directory instead of a single file mount.
+  cleanarrConfigScript = pkgs.writeShellApplication {
+    name = "cleanarr-config";
+    runtimeInputs = [pkgs.coreutils pkgs.jq];
+    text = ''
+      umask 077
+      dir=${lib.escapeShellArg "${storage}/${cleanarrName}"}
+      file="$dir/config.json"
+      mkdir -p "$dir"
+      [ -s "$file" ] || echo '{}' > "$file"
+
+      declared='{}'
+      ${lib.concatMapStringsSep "\n" (c: ''
+          declared=$(jq \
+            --rawfile secret ${lib.escapeShellArg (toString c.secretFile)} \
+            --argjson instance ${lib.escapeShellArg (builtins.toJSON c.instance)} \
+            '.${c.key} = [$instance + {${c.secretAttr}: ($secret | rtrimstr("\n"))}]' <<< "$declared")
+        '')
+        cleanarrConnections}
+      # Declared top level keys win, everything else set in the UI is kept
+      jq -s '.[0] + .[1] + .[2]' "$file" - ${json.generate "cleanarr-settings.json" cfg.cleanarr.settings} <<< "$declared" > "$file.tmp"
+      mv "$file.tmp" "$file"
+    '';
+  };
 in {
   imports = import ../mkAliases.nix config lib stackName [
     jellyfinName
@@ -56,6 +145,7 @@ in {
     profilarrName
     profilarrParserName
     maintainerrName
+    cleanarrName
   ];
 
   options.nps.stacks.${stackName} =
@@ -149,6 +239,49 @@ in {
       };
       ${seerrName}.enable = lib.mkEnableOption "Seerr";
       ${maintainerrName}.enable = lib.mkEnableOption "Maintainerr";
+      ${cleanarrName} = {
+        enable = lib.mkEnableOption "Cleanarr";
+        sonarr.apiKeyFile = mkApiKeyOption sonarrDisplayName (arrApiKeyFile sonarrName);
+        radarr.apiKeyFile = mkApiKeyOption radarrDisplayName (arrApiKeyFile radarrName);
+        jellyfin.apiKeyFile = mkApiKeyOption jellyfinDisplayName null;
+        qbittorrent = {
+          username = lib.mkOption {
+            type = lib.types.str;
+            default = "admin";
+            description = "Username of the qBittorrent Web UI.";
+          };
+          passwordFile = lib.mkOption {
+            type = lib.types.nullOr lib.types.path;
+            default = null;
+            description = ''
+              File containing the qBittorrent Web UI password. If set, the connection to qBittorrent is configured in Cleanarr.
+            '';
+          };
+          categories = lib.mkOption {
+            type = lib.types.listOf lib.types.str;
+            default = ["radarr" "tv-sonarr"];
+            description = ''
+              qBittorrent categories Cleanarr is allowed to touch. An empty list means all categories.
+              Only used if `passwordFile` is set.
+            '';
+          };
+        };
+        settings = lib.mkOption {
+          type = json.type;
+          default = {};
+          example = {
+            downloadPaths = ["/media/torrents"];
+            minAgeHours = 48;
+          };
+          description = ''
+            Settings merged into Cleanarr's `config.json` on every start.
+            Top level keys declared here (or generated from the connection options) replace changes made in the UI,
+            all other settings are kept. The media directory is mounted at `/media`.
+
+            See <https://github.com/gapidobri/cleanarr/blob/master/internal/config/config.go>
+          '';
+        };
+      };
     }
     // lib.genAttrs arrNames (
       name:
@@ -363,6 +496,34 @@ in {
             name = maintainerrDisplayName;
             description = maintainerrDescription;
             icon = "di:maintainerr";
+          };
+        };
+
+        ${cleanarrName} = lib.mkIf cfg.cleanarr.enable {
+          image = "ghcr.io/gapidobri/cleanarr:sha-641dd3d";
+          user = "${toString config.nps.defaultUid}:${toString config.nps.defaultGid}";
+          volumeMap = {
+            config = "${storage}/${cleanarrName}:/config";
+            # Has to match the paths of Sonarr, Radarr and the download clients
+            media = "${mediaStorage}:/media";
+          };
+
+          extraConfig.Service.ExecStartPre =
+            lib.optional (cleanarrConnections != [] || cfg.cleanarr.settings != {})
+            (lib.getExe cleanarrConfigScript);
+
+          wantsContainer =
+            lib.optional cfg.sonarr.enable sonarrName
+            ++ lib.optional cfg.radarr.enable radarrName;
+
+          port = 9797;
+          traefik.name = cleanarrName;
+          stack = stackName;
+          dashboard = {
+            inherit category;
+            name = cleanarrDisplayName;
+            description = cleanarrDescription;
+            icon = "mdi:broom";
           };
         };
 
