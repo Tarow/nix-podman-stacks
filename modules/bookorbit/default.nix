@@ -227,7 +227,7 @@ in {
       };
 
       ${kokoroName} = lib.mkIf cfg.tts.enable {
-        image = "ghcr.io/remsky/kokoro-fastapi-cpu:v0.11.0";
+        image = "ghcr.io/remsky/kokoro-fastapi-cpu:v0.11.1";
 
         stack = name;
         dashboard = {
