@@ -36,7 +36,7 @@ For example, the following two configurations are equivalent:
 
 ### Extending Presets
 
-Mergable option types like attribute sets (e.g. used for environment variables) or lists (e.g. used for volumes) can be extended.
+Mergeable option types like attribute sets (e.g. used for environment variables) or lists (e.g. used for volumes) can be extended.
 In the above example, the new Jellyfin volume would be appended to the list of preconfigured volumes that a module defines.
 
 The same works with attribute sets. To add new environment variables to the Paperless container:
@@ -56,7 +56,7 @@ This would append the two new environment variables to the existing configuratio
 
 ### Override Presets
 
-While mergable option type definitions with the same priority will be merged, it's also possible to override a definition.
+While mergeable option type definitions with the same priority will be merged, it's also possible to override a definition.
 For example, instead of appending to the existing list of volumes, we can override all volumes entirely.
 
 Modifying the initial example:
@@ -101,9 +101,9 @@ In case of conflicting definitions, instead of overriding all attributes of an a
 ### Override individual Volumes
 
 When overriding the `volumes` option (list type), the full list of new volumes has to be specified.
-For stacks that define multiple volumes, this may be undesired, especially if only a single volume definition should be overriden.
+For stacks that define multiple volumes, this may be undesired, especially if only a single volume definition should be overridden.
 
-To allow overriding individual volumes, the nps modules will declare the [`volumeMap`](/container-options#services.podman.containers.<name>.volumeMap) option. This is a simple attribute set wrapper around the `volumes` option, which allows refering to individual volumes.
+To allow overriding individual volumes, the nps modules will declare the [`volumeMap`](/container-options#services.podman.containers.<name>.volumeMap) option. This is a simple attribute set wrapper around the `volumes` option, which allows referring to individual volumes.
 
 Example:
 
@@ -154,7 +154,7 @@ The following two configurations are equivalent:
 ```
 
 The above configuration can also be achieved by setting the `forwardAuth` container options.
-The domain will be automatically infered and defaults to the serviceHost registered in Traefik.
+The domain will be automatically inferred and defaults to the serviceHost registered in Traefik.
 If forwardAuth is enabled, the Authelia middleware will also be applied automatically
 
 ```nix

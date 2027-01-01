@@ -28,7 +28,7 @@ Dynamic DNS client specifically designed to work with Cloudflare
 ## Container Extension
 
 If Traefik & DockDNS are enabled, every exposed container will automatically get a `dockdns.name=<traefikHost>` label.
-This will make DockDNS automatically create DNS records for exposed containers - and also remove them once the serivce is private again.
+This will make DockDNS automatically create DNS records for exposed containers - and also remove them once the service is private again.
 
 Also see the [`expose`](/container-options#services.podman.containers.<name>.expose) container option.
 
