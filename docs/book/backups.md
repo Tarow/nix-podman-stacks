@@ -1,6 +1,6 @@
 # Backups
 
-There is no backup stack or extension, mainly because requirements around backups are highly individual and because Home Manger already has good backup options.
+There is no backup stack or extension, mainly because requirements around backups are highly individual and because Home Manager already has good backup options.
 
 To backup your Podman stacks data, this page contains a few examples, using Home Managers existing [`services.restic`](https://search.nixos.org/options?channel=unstable&query=services.restic&source=home_manager) options.
 

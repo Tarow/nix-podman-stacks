@@ -1,4 +1,4 @@
-News feed agregator
+News feed aggregator
 
 - [Github](https://github.com/FreshRSS/FreshRSS)
 - [Website](https://freshrss.org/)
