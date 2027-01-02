@@ -18,6 +18,8 @@ Full streaming and automation stack containing:
 - Maintainerr: Library maintenance tool for Plex, Jellyfin and Emby
   - [Github](https://github.com/maintainerr/maintainerr)
   - [Website](https://maintainerr.info)
+- Cleanarr: Finds and deletes media that Sonarr/Radarr no longer use
+  - [Github](https://github.com/gapidobri/cleanarr)
 
 By default, the following services are enabled:
 
@@ -30,6 +32,7 @@ Additionally, the following services can be enabled (disabled by default):
 - Seerr
 - Profilarr
 - Maintainerr
+- Cleanarr
 
 > [!NOTE]
 > The following services are provided by separate stacks:
@@ -76,6 +79,43 @@ Additionally, the following services can be enabled (disabled by default):
   };
 }
 ```
+
+### Cleanarr
+
+Cleanarr has no authentication of its own and can delete media, so protect it with Authelia.
+
+```nix
+{config, ...}: {
+  nps.stacks.streaming = {
+    enable = true;
+
+    cleanarr = {
+      enable = true;
+      # Sonarr/Radarr keys are picked up automatically if set through `extraEnv.<NAME>__AUTH__APIKEY.fromFile`
+      sonarr.apiKeyFile = config.sops.secrets."sonarr/api_key".path;
+      radarr.apiKeyFile = config.sops.secrets."radarr/api_key".path;
+      jellyfin.apiKeyFile = config.sops.secrets."jellyfin/api_key".path;
+      qbittorrent.passwordFile = config.sops.secrets."qbittorrent/password".path;
+      settings.downloadPaths = ["/media/torrents"];
+    };
+  };
+
+  # Requires the Authelia stack
+  nps.containers.cleanarr.forwardAuth = {
+    enable = true;
+    rules = [
+      {
+        policy = "one_factor";
+        subject = "group:cleanarr_user";
+      }
+    ];
+  };
+  nps.stacks.lldap.bootstrap.groups.cleanarr_user = {};
+}
+```
+
+Set `settings.downloadPaths` to where your download client saves files, otherwise hardlinks and
+leftovers in that folder are not found.
 
 ## Notes
 
